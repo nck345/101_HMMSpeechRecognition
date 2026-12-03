@@ -1,0 +1,20 @@
+# Thu muc tai lieu va du lieu nang
+TLTK/
+data/
+
+# Cac file nen du lieu
+*.zip
+*.rar
+*.7z
+
+# File rac Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# File he thong / IDE
+.DS_Store
+Thumbs.db
+.vscode/
