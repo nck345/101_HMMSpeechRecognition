@@ -193,3 +193,144 @@ def plot_confusion_matrix(
     plt.tight_layout()
     _save_and_show(save_path)
 
+
+def plot_baseline_vs_tuned_cm(
+    cm_base,
+    cm_tuned,
+    base_acc,
+    tuned_acc,
+    labels=None,
+    n_fft=512,
+    save_path=None,
+):
+    """Vẽ 2 ma trận nhầm lẫn cạnh nhau để đối chiếu Baseline (Step 3) và Tuned (Step 3.5)."""
+    if labels is None:
+        labels = ["a", "e", "i", "o", "u"]
+
+    cm_base = np.asarray(cm_base)
+    cm_tuned = np.asarray(cm_tuned)
+    vmax = int(max(np.max(cm_base), np.max(cm_tuned)))
+    vmin = 0
+    tick_labels = [f"/{l}/" for l in labels]
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
+
+    sns.heatmap(
+        cm_base,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        vmin=vmin,
+        vmax=vmax,
+        xticklabels=tick_labels,
+        yticklabels=tick_labels,
+        linewidths=0.5,
+        linecolor="lightgray",
+        ax=axes[0],
+    )
+    axes[0].set_title(
+        f"Baseline (Step 3) - N_FFT = {n_fft}\nAccuracy = {base_acc:.2f}%"
+    )
+    axes[0].set_xlabel("Nhãn dự đoán (Predicted)")
+    axes[0].set_ylabel("Nhãn thực tế (Actual)")
+
+    sns.heatmap(
+        cm_tuned,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        vmin=vmin,
+        vmax=vmax,
+        xticklabels=tick_labels,
+        yticklabels=tick_labels,
+        linewidths=0.5,
+        linecolor="lightgray",
+        ax=axes[1],
+    )
+    axes[1].set_title(
+        f"Tuned (Step 3.5) - N_FFT = {n_fft}\nAccuracy = {tuned_acc:.2f}%"
+    )
+    axes[1].set_xlabel("Nhãn dự đoán (Predicted)")
+    axes[1].set_ylabel("")
+
+    plt.suptitle(
+        f"So sánh Ma trận nhầm lẫn: Baseline vs. Tuned (N_FFT = {n_fft})",
+        fontsize=14,
+        fontweight="bold",
+        y=1.02,
+    )
+    plt.tight_layout()
+    _save_and_show(save_path)
+
+
+def plot_error_analysis(
+    test_vec,
+    true_template,
+    pred_template,
+    true_label,
+    pred_label,
+    sample_name,
+    dist_true,
+    dist_pred,
+    sr=16000,
+    n_fft=512,
+    save_path=None,
+):
+    """Vẽ phổ FFT của một ca nhận dạng nhầm cùng 2 mẫu chuẩn để phân tích lỗi."""
+    freqs = np.linspace(0, sr / 2, len(test_vec))
+
+    plt.figure(figsize=(12, 5.5))
+    plt.plot(
+        freqs,
+        test_vec,
+        color="#e74c3c",
+        linestyle="-",
+        linewidth=2.2,
+        label=f"File test: {sample_name} (Nhãn thật /{true_label}/)",
+    )
+    plt.plot(
+        freqs,
+        true_template,
+        color="#2980b9",
+        linestyle="--",
+        linewidth=2.0,
+        label=f"Mẫu chuẩn /{true_label}/ (Nhãn đúng)",
+    )
+    plt.plot(
+        freqs,
+        pred_template,
+        color="#27ae60",
+        linestyle="-.",
+        linewidth=2.0,
+        label=f"Mẫu chuẩn /{pred_label}/ (Nhãn đoán nhầm)",
+    )
+
+    plt.xlim(0, 4000)
+    plt.xlabel("Tần số (Hz)")
+    plt.ylabel("Biên độ phổ chuẩn hóa L2")
+    plt.title(
+        f"Phân tích lỗi nhận dạng: {sample_name} (/{true_label}/ bị nhầm sang /{pred_label}/, N_FFT = {n_fft})"
+    )
+    plt.grid(True, linestyle="--", alpha=0.5)
+    plt.legend(loc="upper right", fontsize=10)
+
+    info_text = (
+        f"Khoảng cách Euclidean:\n"
+        f"• d(test, /{true_label}/) = {dist_true:.4f}\n"
+        f"• d(test, /{pred_label}/) = {dist_pred:.4f}\n"
+        f"→ Chọn /{pred_label}/ do d(/{pred_label}/) < d(/{true_label}/)"
+    )
+    plt.gca().text(
+        0.985,
+        0.74,
+        info_text,
+        transform=plt.gca().transAxes,
+        ha="right",
+        va="top",
+        fontsize=9.5,
+        bbox=dict(boxstyle="round,pad=0.5", facecolor="#fff9e6", edgecolor="#f39c12", alpha=0.95),
+    )
+
+    plt.tight_layout()
+    _save_and_show(save_path)
+
