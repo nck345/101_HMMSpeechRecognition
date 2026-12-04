@@ -2,7 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 from .audio_utils import load_audio
-from .feature_fft import extract_fft_vector, get_stable_frames, VOWELS
+from .feature_fft import extract_fft_vector, get_stable_frames, _resolve_seg_params, VOWELS
 
 
 def predict_vowel(test_vector: np.ndarray, templates: dict) -> tuple:
@@ -19,11 +19,17 @@ def evaluate_dataset(
     test_records: list,
     templates: dict,
     n_fft: int,
-    seg_params: dict,
+    seg_params: dict = None,
     window_type: str = "hamming",
     l2_norm: bool = False,
+    frame_len_ms: float = 25,
+    frame_shift_ms: float = 10,
+    threshold_ratio: float = 0.05,
 ) -> tuple:
     """Đánh giá toàn bộ tập Test, trả về (accuracy %, results_df, confusion_matrix 5x5)."""
+    resolved_seg = _resolve_seg_params(
+        seg_params, frame_len_ms, frame_shift_ms, threshold_ratio
+    )
     rows = []
     cm = np.zeros((len(VOWELS), len(VOWELS)), dtype=int)
     label_to_idx = {v: i for i, v in enumerate(VOWELS)}
@@ -35,7 +41,7 @@ def evaluate_dataset(
         filename = rec.get("filename", os.path.basename(file_path))
 
         signal, sr = load_audio(file_path)
-        frames = get_stable_frames(signal, sr, seg_params)
+        frames = get_stable_frames(signal, sr, resolved_seg)
         test_vec = extract_fft_vector(
             frames, n_fft, window_type=window_type, l2_norm=l2_norm
         )

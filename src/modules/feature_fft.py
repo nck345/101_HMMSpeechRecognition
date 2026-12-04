@@ -55,14 +55,36 @@ def extract_fft_vector(
     return mean_vector
 
 
+def _resolve_seg_params(
+    seg_params: dict = None,
+    frame_len_ms: float = 25,
+    frame_shift_ms: float = 10,
+    threshold_ratio: float = 0.05,
+) -> dict:
+    """Chuẩn hóa tham số phân đoạn từ dict seg_params hoặc các tham số rời."""
+    if seg_params is not None:
+        return seg_params
+    return {
+        "frame_len_ms": frame_len_ms,
+        "frame_shift_ms": frame_shift_ms,
+        "threshold_ratio": threshold_ratio,
+    }
+
+
 def build_vowel_templates(
     train_records: list,
     n_fft: int,
-    seg_params: dict,
+    seg_params: dict = None,
     window_type: str = "hamming",
     l2_norm: bool = False,
+    frame_len_ms: float = 25,
+    frame_shift_ms: float = 10,
+    threshold_ratio: float = 0.05,
 ) -> dict:
     """Xây dựng 5 vector mẫu đại diện cho 5 nguyên âm từ tập Train."""
+    resolved_seg = _resolve_seg_params(
+        seg_params, frame_len_ms, frame_shift_ms, threshold_ratio
+    )
     grouped_vectors = {v: [] for v in VOWELS}
 
     for rec in train_records:
@@ -70,7 +92,7 @@ def build_vowel_templates(
         label = rec.get("vowel", rec.get("label"))
 
         signal, sr = load_audio(file_path)
-        frames = get_stable_frames(signal, sr, seg_params)
+        frames = get_stable_frames(signal, sr, resolved_seg)
         vec = extract_fft_vector(frames, n_fft, window_type=window_type, l2_norm=l2_norm)
         grouped_vectors[label].append(vec)
 
