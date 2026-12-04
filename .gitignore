@@ -18,3 +18,7 @@ venv/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Slide generation scripts and assets
+src/run_step5_*.py
+slide_assets/
