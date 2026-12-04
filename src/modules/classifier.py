@@ -15,7 +15,14 @@ def predict_vowel(test_vector: np.ndarray, templates: dict) -> tuple:
     return predicted_label, distances
 
 
-def evaluate_dataset(test_records: list, templates: dict, n_fft: int, seg_params: dict) -> tuple:
+def evaluate_dataset(
+    test_records: list,
+    templates: dict,
+    n_fft: int,
+    seg_params: dict,
+    window_type: str = "hamming",
+    l2_norm: bool = False,
+) -> tuple:
     """Đánh giá toàn bộ tập Test, trả về (accuracy %, results_df, confusion_matrix 5x5)."""
     rows = []
     cm = np.zeros((len(VOWELS), len(VOWELS)), dtype=int)
@@ -29,7 +36,9 @@ def evaluate_dataset(test_records: list, templates: dict, n_fft: int, seg_params
 
         signal, sr = load_audio(file_path)
         frames = get_stable_frames(signal, sr, seg_params)
-        test_vec = extract_fft_vector(frames, n_fft)
+        test_vec = extract_fft_vector(
+            frames, n_fft, window_type=window_type, l2_norm=l2_norm
+        )
 
         pred_label, _ = predict_vowel(test_vec, templates)
         is_correct = pred_label == true_label
