@@ -1,0 +1,6 @@
+﻿K,method,n_mfcc,num_prototypes,correct,total,accuracy
+1,MFCC K=1 (Trung bình),13,5,64,70,91.43
+2,MFCC + K-Means (K=2),13,10,62,70,88.57
+3,MFCC + K-Means (K=3),13,15,57,70,81.43
+4,MFCC + K-Means (K=4),13,20,61,70,87.14
+5,MFCC + K-Means (K=5),13,25,62,70,88.57
