@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db
+BT4_PIPELINE_VA_KET_QUA.md
+report_assets/

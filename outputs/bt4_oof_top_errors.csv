@@ -1,0 +1,21 @@
+﻿Count,True_ID,True_Word,Pred_ID,Pred_Word
+3,50,O,16,To
+3,48,E,47,A
+3,37,Bài,19,Lại
+3,36,Mục,38,Một
+3,34,Có,51,U
+3,9,Dừng,43,Sáu
+2,49,I,7,Kế
+2,48,E,2,Về
+2,41,Bốn,51,U
+2,41,Bốn,38,Một
+2,38,Một,41,Bốn
+2,38,Một,36,Mục
+2,35,Không,41,Bốn
+2,35,Không,28,Đúng
+2,33,Tươi,14,Tới
+2,33,Tươi,13,Lui
+2,29,Sai,43,Sáu
+2,27,Xong,43,Sáu
+2,25,Hủy,52,Thổ địa
+2,21,Nhanh,42,Năm
