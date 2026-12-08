@@ -22,3 +22,8 @@ Thumbs.db
 # Slide generation scripts and assets
 src/run_step5_*.py
 slide_assets/
+
+# Tai lieu huong dan thuyet trinh va mo ta code ca nhan
+report/HUONG_DAN_THUYET_TRINH_BT1.md
+report/MO_TA_CODE_VA_CAU_TRUC_BT1.md
+
