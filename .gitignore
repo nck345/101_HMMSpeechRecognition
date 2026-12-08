@@ -6,5 +6,5 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
-BT4_PIPELINE_VA_KET_QUA.md
+BT4_PIPELINE_VA_KET_QUA.*
 report_assets/
