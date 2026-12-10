@@ -3,7 +3,7 @@
 ## 1. Thông tin học phần
 
 - **Học phần:** Xử lý tiếng nói
-- **Lớp học phần:** K23KTMT
+- **Lớp học phần:**  23Nh14
 - **Đề tài:** Nhận dạng tín hiệu nguyên âm và tiếng nói
 - **Nội dung thực hiện:** Xử lý đặc trưng tín hiệu bằng FFT, MFCC và nhận dạng tiếng nói bằng mô hình Markov ẩn (HMM).
 
