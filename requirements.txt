@@ -1,5 +1,0 @@
-hmmlearn
-numpy
-sklearn
-librosa
-pyaudio
