@@ -24,7 +24,7 @@ Mỗi bài tập được phát triển trên một nhánh riêng để theo dõ
 | Bài 1 | [`bt1-fft`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt1-fft) | Phan Công Tuấn Anh | Nhận dạng nguyên âm không phụ thuộc người nói dùng đặc trưng phổ FFT |
 | Bài 2 | [`bt2-mfcc`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt2-mfcc) | Nguyễn Thị Thùy Linh | Nhận dạng nguyên âm không phụ thuộc người nói dùng đặc trưng phổ MFCC |
 | Bài 3 | [`bt3`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt3) | Nguyễn Chánh Khiêm | Nhận dạng nguyên âm không phụ thuộc người nói dùng đặc trưng phổ MFCC và mô hình Markov ẩn |
-| Bài 4 – bản cá nhân | [`bt4_linh`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt4_linh), [`bt4_khiem`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt4_khiem), `bt4_tuananh` (dự kiến tạo) | Cả 3 thành viên | Nhận dạng tiếng nói rời rạc không phụ thuộc người nói dùng đặc trưng phổ MFCC và mô hình Markov ẩn |
+| Bài 4 – bản cá nhân | [`bt4_linh`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt4_linh), [`bt4_khiem`](https://github.com/nck345/101_HMMSpeechRecognition/tree/bt4_khiem), `bt4_tuananh`  | Cả 3 thành viên | Nhận dạng tiếng nói rời rạc không phụ thuộc người nói dùng đặc trưng phổ MFCC và mô hình Markov ẩn |
 
 ## 4. Hướng dẫn xem bài làm
 
