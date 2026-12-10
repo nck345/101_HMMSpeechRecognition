@@ -12,7 +12,7 @@
 | STT | Họ và tên | GitHub | Phân công chính |
 |---:|---|---|---|
 | 1 | Phan Công Tuấn Anh | [@OrcaPhan](https://github.com/OrcaPhan) | Bài 1; tham gia Bài 4 |
-| 2 | Nguyễn Thị Thùy Linh | [@Linh1505](https://github.com/Linh1505)) | Bài 2; tham gia Bài 4 |
+| 2 | Nguyễn Thị Thùy Linh | [@Linh1505][(https://github.com/Linh1505](https://github.com/)) | Bài 2; tham gia Bài 4 |
 | 3 | Nguyễn Chánh Khiêm | [@nck345](https://github.com/nck345) | Bài 3; tham gia Bài 4 |
 
 ## 3. Cấu trúc các nhánh
