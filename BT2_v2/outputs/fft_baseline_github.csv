@@ -1,4 +1,0 @@
-﻿n_fft,method,accuracy,correct,total,source
-512,BT1 - GitHub baseline,82.86,58,70,https://github.com/nck345/101_HMMSpeechRecognition/blob/bt1-fft/results/step3_accuracy_summary.csv
-1024,BT1 - GitHub baseline,84.29,59,70,https://github.com/nck345/101_HMMSpeechRecognition/blob/bt1-fft/results/step3_accuracy_summary.csv
-2048,BT1 - GitHub baseline,84.29,59,70,https://github.com/nck345/101_HMMSpeechRecognition/blob/bt1-fft/results/step3_accuracy_summary.csv
