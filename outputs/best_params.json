@@ -1,0 +1,12 @@
+{
+  "n_mfcc": 39,
+  "feature_definition": "13 MFCC coefficients C0-C12 + delta + delta-delta",
+  "n_states": 6,
+  "n_mixes": 3,
+  "max_iter": 30,
+  "cv_folds": 5,
+  "cv_correct": 799,
+  "cv_total": 1040,
+  "cv_accuracy_percent": 76.82692307692308,
+  "tie_break": "Prefer fewer states, then fewer Gaussian mixtures."
+}

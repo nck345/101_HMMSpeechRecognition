@@ -1,0 +1,322 @@
+{
+  "format": "Python pickle",
+  "n_mfcc": 39,
+  "n_states": 6,
+  "n_mixes": 3,
+  "model_count": 52,
+  "models": [
+    {
+      "word_id": "VC001",
+      "word_index": 1,
+      "word": "Chủ",
+      "file": "VC001.pkl"
+    },
+    {
+      "word_id": "VC002",
+      "word_index": 2,
+      "word": "Về",
+      "file": "VC002.pkl"
+    },
+    {
+      "word_id": "VC003",
+      "word_index": 3,
+      "word": "Vào",
+      "file": "VC003.pkl"
+    },
+    {
+      "word_id": "VC004",
+      "word_index": 4,
+      "word": "Tải",
+      "file": "VC004.pkl"
+    },
+    {
+      "word_id": "VC005",
+      "word_index": 5,
+      "word": "Đầu",
+      "file": "VC005.pkl"
+    },
+    {
+      "word_id": "VC006",
+      "word_index": 6,
+      "word": "Cuối",
+      "file": "VC006.pkl"
+    },
+    {
+      "word_id": "VC007",
+      "word_index": 7,
+      "word": "Kế",
+      "file": "VC007.pkl"
+    },
+    {
+      "word_id": "VC008",
+      "word_index": 8,
+      "word": "Trước",
+      "file": "VC008.pkl"
+    },
+    {
+      "word_id": "VC009",
+      "word_index": 9,
+      "word": "Dừng",
+      "file": "VC009.pkl"
+    },
+    {
+      "word_id": "VC010",
+      "word_index": 10,
+      "word": "Ngừng",
+      "file": "VC010.pkl"
+    },
+    {
+      "word_id": "VC011",
+      "word_index": 11,
+      "word": "Đọc",
+      "file": "VC011.pkl"
+    },
+    {
+      "word_id": "VC012",
+      "word_index": 12,
+      "word": "Tiếp",
+      "file": "VC012.pkl"
+    },
+    {
+      "word_id": "VC013",
+      "word_index": 13,
+      "word": "Lui",
+      "file": "VC013.pkl"
+    },
+    {
+      "word_id": "VC014",
+      "word_index": 14,
+      "word": "Tới",
+      "file": "VC014.pkl"
+    },
+    {
+      "word_id": "VC015",
+      "word_index": 15,
+      "word": "Tăng",
+      "file": "VC015.pkl"
+    },
+    {
+      "word_id": "VC016",
+      "word_index": 16,
+      "word": "To",
+      "file": "VC016.pkl"
+    },
+    {
+      "word_id": "VC017",
+      "word_index": 17,
+      "word": "Giảm",
+      "file": "VC017.pkl"
+    },
+    {
+      "word_id": "VC018",
+      "word_index": 18,
+      "word": "Nhỏ",
+      "file": "VC018.pkl"
+    },
+    {
+      "word_id": "VC019",
+      "word_index": 19,
+      "word": "Lại",
+      "file": "VC019.pkl"
+    },
+    {
+      "word_id": "VC020",
+      "word_index": 20,
+      "word": "Lặp",
+      "file": "VC020.pkl"
+    },
+    {
+      "word_id": "VC021",
+      "word_index": 21,
+      "word": "Nhanh",
+      "file": "VC021.pkl"
+    },
+    {
+      "word_id": "VC022",
+      "word_index": 22,
+      "word": "Chậm",
+      "file": "VC022.pkl"
+    },
+    {
+      "word_id": "VC023",
+      "word_index": 23,
+      "word": "Lưu",
+      "file": "VC023.pkl"
+    },
+    {
+      "word_id": "VC024",
+      "word_index": 24,
+      "word": "Xóa",
+      "file": "VC024.pkl"
+    },
+    {
+      "word_id": "VC025",
+      "word_index": 25,
+      "word": "Hủy",
+      "file": "VC025.pkl"
+    },
+    {
+      "word_id": "VC026",
+      "word_index": 26,
+      "word": "Chạy",
+      "file": "VC026.pkl"
+    },
+    {
+      "word_id": "VC027",
+      "word_index": 27,
+      "word": "Xong",
+      "file": "VC027.pkl"
+    },
+    {
+      "word_id": "VC028",
+      "word_index": 28,
+      "word": "Đúng",
+      "file": "VC028.pkl"
+    },
+    {
+      "word_id": "VC029",
+      "word_index": 29,
+      "word": "Sai",
+      "file": "VC029.pkl"
+    },
+    {
+      "word_id": "VC030",
+      "word_index": 30,
+      "word": "Giúp",
+      "file": "VC030.pkl"
+    },
+    {
+      "word_id": "VC031",
+      "word_index": 31,
+      "word": "Giờ",
+      "file": "VC031.pkl"
+    },
+    {
+      "word_id": "VC032",
+      "word_index": 32,
+      "word": "Ngày",
+      "file": "VC032.pkl"
+    },
+    {
+      "word_id": "VC033",
+      "word_index": 33,
+      "word": "Tươi",
+      "file": "VC033.pkl"
+    },
+    {
+      "word_id": "VC034",
+      "word_index": 34,
+      "word": "Có",
+      "file": "VC034.pkl"
+    },
+    {
+      "word_id": "VC035",
+      "word_index": 35,
+      "word": "Không",
+      "file": "VC035.pkl"
+    },
+    {
+      "word_id": "VC036",
+      "word_index": 36,
+      "word": "Mục",
+      "file": "VC036.pkl"
+    },
+    {
+      "word_id": "VC037",
+      "word_index": 37,
+      "word": "Bài",
+      "file": "VC037.pkl"
+    },
+    {
+      "word_id": "VC038",
+      "word_index": 38,
+      "word": "Một",
+      "file": "VC038.pkl"
+    },
+    {
+      "word_id": "VC039",
+      "word_index": 39,
+      "word": "Hai",
+      "file": "VC039.pkl"
+    },
+    {
+      "word_id": "VC040",
+      "word_index": 40,
+      "word": "Ba",
+      "file": "VC040.pkl"
+    },
+    {
+      "word_id": "VC041",
+      "word_index": 41,
+      "word": "Bốn",
+      "file": "VC041.pkl"
+    },
+    {
+      "word_id": "VC042",
+      "word_index": 42,
+      "word": "Năm",
+      "file": "VC042.pkl"
+    },
+    {
+      "word_id": "VC043",
+      "word_index": 43,
+      "word": "Sáu",
+      "file": "VC043.pkl"
+    },
+    {
+      "word_id": "VC044",
+      "word_index": 44,
+      "word": "Bảy",
+      "file": "VC044.pkl"
+    },
+    {
+      "word_id": "VC045",
+      "word_index": 45,
+      "word": "Tám",
+      "file": "VC045.pkl"
+    },
+    {
+      "word_id": "VC046",
+      "word_index": 46,
+      "word": "Chín",
+      "file": "VC046.pkl"
+    },
+    {
+      "word_id": "VC047",
+      "word_index": 47,
+      "word": "A",
+      "file": "VC047.pkl"
+    },
+    {
+      "word_id": "VC048",
+      "word_index": 48,
+      "word": "E",
+      "file": "VC048.pkl"
+    },
+    {
+      "word_id": "VC049",
+      "word_index": 49,
+      "word": "I",
+      "file": "VC049.pkl"
+    },
+    {
+      "word_id": "VC050",
+      "word_index": 50,
+      "word": "O",
+      "file": "VC050.pkl"
+    },
+    {
+      "word_id": "VC051",
+      "word_index": 51,
+      "word": "U",
+      "file": "VC051.pkl"
+    },
+    {
+      "word_id": "VC052",
+      "word_index": 52,
+      "word": "Thổ địa",
+      "file": "VC052.pkl"
+    }
+  ],
+  "scaler_file": "scaler.pkl"
+}

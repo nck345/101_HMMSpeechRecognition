@@ -1,5 +1,6 @@
+librosa
+matplotlib
 hmmlearn
 numpy
-sklearn
-librosa
-pyaudio
+scikit-learn
+scipy

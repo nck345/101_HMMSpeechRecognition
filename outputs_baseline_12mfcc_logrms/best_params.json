@@ -1,0 +1,11 @@
+{
+  "n_mfcc": 39,
+  "n_states": 6,
+  "n_mixes": 3,
+  "max_iter": 30,
+  "cv_folds": 5,
+  "cv_correct": 805,
+  "cv_total": 1040,
+  "cv_accuracy_percent": 77.40384615384616,
+  "tie_break": "Prefer fewer states, then fewer Gaussian mixtures."
+}
