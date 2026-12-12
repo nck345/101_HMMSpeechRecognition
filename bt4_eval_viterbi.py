@@ -48,10 +48,13 @@ def eval_dir(dat_dir,Mod_dic,Lbl_dic,tag,out_dir,n_st,n_mx,Fn_flt=None,seed=42):
 		Fn_all=[Fn_all[i] for i in Sel]
 	Y_pr=[]
 	Rows_lst=[]
+	Spk_ok,Spk_tot={},{}
 	for fn,sp,yt,X in zip(Fn_all,G_all,Y_all,X_all):
 		Sc_dic={w:Mod_dic[w].score(X) for w in Idx_lst}
 		yp=max(Sc_dic,key=Sc_dic.get)
 		Y_pr.append(yp)
+		Spk_tot[sp]=Spk_tot.get(sp,0)+1
+		if yt==yp: Spk_ok[sp]=Spk_ok.get(sp,0)+1
 		Rows_lst.append([sp,fn,int(yt),Lbl_dic[int(yt)],int(yp),Lbl_dic[int(yp)],'Đúng' if yt==yp else 'Sai',f'{Sc_dic[yp]:.2f}'])
 	Y_pr=np.array(Y_pr)
 	acc=float(np.mean(Y_pr==Y_all)*100.0)
@@ -70,6 +73,7 @@ def eval_dir(dat_dir,Mod_dic,Lbl_dic,tag,out_dir,n_st,n_mx,Fn_flt=None,seed=42):
 	plot_vit(Smp_lst,Mod_dic,Lbl_dic,os.path.join(out_dir,'bt4_viterbi_5samples.png'))
 	print(f'BT4 {tag.upper()} Config: N_MFCC=39, nStates={n_st}, nMixes={n_mx}')
 	print(f'Accuracy ({tag}): {acc:.2f}% ({ok_cnt}/{len(Y_all)})')
+	print('Per-speaker accuracy:',{s:f'{Spk_ok.get(s,0)}/{Spk_tot[s]} ({Spk_ok.get(s,0)/Spk_tot[s]*100:.1f}%)' for s in sorted(Spk_tot)})
 	if Pairs: print('Top confused pairs:',[(c,lt,lp) for c,_,lt,_,lp in Pairs[:5]])
 	print('5 random Viterbi samples:')
 	for fn,yt,yp,X_mf in Smp_lst:

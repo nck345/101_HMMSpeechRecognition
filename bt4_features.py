@@ -3,12 +3,15 @@ import csv
 import wave
 import librosa
 import numpy as np
+import scipy.signal as ss
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from docx import Document
 from sklearn.metrics import confusion_matrix
 Pks=[]
+Runs_lst=[]
 Lbl_dic={}
+Hp_sos=ss.butter(4,150.0,btype='highpass',fs=16000,output='sos')
 Phon_map={
 	1:4,2:4,3:5,4:5,5:5,6:6,7:4,8:6,9:5,10:5,11:5,12:6,13:5,14:5,15:5,16:4,
 	17:5,18:4,19:5,20:5,21:5,22:5,23:5,24:6,25:6,26:5,27:5,28:5,29:5,30:5,31:4,32:5,
@@ -72,39 +75,48 @@ def hist_thr(Ste,nb=60,w_val=10.0):
 		if m2>m1: return (w_val*m1+m2)/(w_val+1.0)
 	Ed=np.concatenate([Ste[:3],Ste[-3:]])
 	return float(np.clip(np.mean(Ed)+3.0*np.std(Ed),0.01,0.15))
-def seg_sp(Sig,sr,hop_sec=0.010,min_sil=0.25,w_val=10.0,pad=2):
-	Ste,fl,hs=get_ste(Sig,sr,0.025,hop_sec)
+def seg_sp(Sig,sr,hop_sec=0.010,min_sil=0.15,w_val=10.0,pad=2):
+	global Runs_lst
+	Runs_lst.clear()
+	S_w=ss.sosfiltfilt(Hp_sos,Sig) if len(Sig)>30 else Sig
+	Ste,fl,hs=get_ste(S_w,sr,0.025,hop_sec)
 	thr=hist_thr(Ste,60,w_val)
 	Msk=(Ste>=thr).astype(int)
 	if np.sum(Msk)==0: return 0,len(Sig),0,len(Ste)-1,Ste,thr
-	Idx=np.where(Msk==1)[0]
-	f0,f1=int(Idx[0]),int(Idx[-1])
-	mg=int(round(min_sil/hop_sec))
-	i=f0
-	while i<=f1:
-		if Msk[i]==0:
+	i=0
+	while i<len(Msk):
+		if Msk[i]:
 			j=i
-			while j<=f1 and Msk[j]==0: j+=1
-			if j-i<mg: Msk[i:j]=1
+			while j<len(Msk) and Msk[j]: j+=1
+			Runs_lst.append([i,j-1,float(np.max(Ste[i:j]))])
 			i=j
 		else:
 			i+=1
-	Idx=np.where(Msk==1)[0]
-	f0=max(0,int(Idx[0])-pad)
-	f1=min(len(Ste)-1,int(Idx[-1])+pad)
+	pk=int(np.argmax([r[2] for r in Runs_lst]))
+	a,b,_=Runs_lst[pk]
+	mg=int(round(min_sil/hop_sec))
+	k=pk-1
+	while k>=0 and a-Runs_lst[k][1]<=mg and (Runs_lst[k][1]-Runs_lst[k][0]+1>=2 or Runs_lst[k][2]>=0.15):
+		a=Runs_lst[k][0]
+		k-=1
+	k=pk+1
+	while k<len(Runs_lst) and Runs_lst[k][0]-b<=mg and (Runs_lst[k][1]-Runs_lst[k][0]+1>=2 or Runs_lst[k][2]>=0.15):
+		b=Runs_lst[k][1]
+		k+=1
+	f0=max(0,a-pad)
+	f1=min(len(Ste)-1,b+pad)
 	s0=max(0,f0*hs)
 	s1=min(len(Sig),f1*hs+fl)
 	return s0,s1,f0,f1,Ste,thr
-def get_mf(Sig,sr,n_mf=39,cmn=True,n_ft=512,w_val=10.0,pad=2,pre_val=0.97):
-	s0,s1,_,_,_,_=seg_sp(Sig,sr,0.010,0.25,w_val,pad)
-	Seg=Sig[s0:s1].copy()
+def mf_seg(Seg_in,sr,n_mf=39,cmn=True,n_ft=512,pre_val=0.97,f_lo=200.0,f_hi=3800.0):
+	Seg=Seg_in.copy()
 	rms=np.sqrt(np.mean(Seg*Seg))
 	if rms>1e-8: Seg=Seg/rms*0.1
 	if pre_val>0: Seg=np.append(Seg[0],Seg[1:]-pre_val*Seg[:-1])
 	fl=int(round(0.025*sr))
 	hs=int(round(0.010*sr))
 	if len(Seg)<fl: Seg=np.pad(Seg,(0,fl-len(Seg)))
-	M=librosa.feature.mfcc(y=Seg,sr=sr,n_mfcc=13,n_fft=n_ft,hop_length=hs,win_length=fl)
+	M=librosa.feature.mfcc(y=Seg,sr=sr,n_mfcc=13,n_fft=n_ft,hop_length=hs,win_length=fl,fmin=f_lo,fmax=f_hi,n_mels=32,htk=True)
 	if cmn: M=M-np.mean(M,axis=1,keepdims=True)
 	if n_mf==13: return M.T
 	nf=M.shape[1]
@@ -118,8 +130,28 @@ def get_mf(Sig,sr,n_mf=39,cmn=True,n_ft=512,w_val=10.0,pad=2,pre_val=0.97):
 	if n_mf==26: return np.vstack([M,D1]).T
 	D2=librosa.feature.delta(Pd,width=wd,order=2)[:,:nf]
 	return np.vstack([M,D1,D2]).T
-def load_dat(dat_dir,n_mf=39):
-	X_all,Y_all,G_all,Fn_all=[],[],[],[]
+def get_mf(Sig,sr,n_mf=39,cmn=True,n_ft=512,w_val=10.0,pad=2,pre_val=0.97,f_lo=200.0,f_hi=3800.0):
+	S_w=ss.sosfiltfilt(Hp_sos,Sig) if len(Sig)>30 else Sig
+	s0,s1,_,_,_,_=seg_sp(Sig,sr,0.010,0.15,w_val,pad)
+	return mf_seg(S_w[s0:s1],sr,n_mf,cmn,n_ft,pre_val,f_lo,f_hi)
+def aug_dat(Sig,sr,Rng,n_mf=39):
+	S_w=ss.sosfiltfilt(Hp_sos,Sig) if len(Sig)>30 else Sig
+	s0,s1,_,_,_,_=seg_sp(Sig,sr,0.010,0.15,10.0,2)
+	Seg=S_w[s0:s1]
+	Out=[mf_seg(Seg,sr,n_mf)]
+	for wrp in (0.88,1.12): Out.append(mf_seg(Seg,sr,n_mf,f_lo=200.0*wrp,f_hi=3800.0*wrp))
+	rms=np.sqrt(np.mean(Seg*Seg))
+	N1=Rng.normal(0,rms*0.08,size=len(Seg))
+	N2=Rng.normal(0,rms*0.14,size=len(Seg))
+	Out.append(mf_seg(Seg+N1,sr,n_mf))
+	Out.append(mf_seg(Seg+N2,sr,n_mf))
+	Lp_sos=ss.butter(2,600.0,btype='lowpass',fs=sr,output='sos')
+	B_col=ss.sosfiltfilt(Lp_sos,Rng.normal(0,1.0,size=len(Seg))) if len(Seg)>15 else N1
+	B_col=B_col/(np.sqrt(np.mean(B_col*B_col))+1e-12)*(rms*0.12)
+	Out.append(mf_seg(Seg+B_col,sr,n_mf))
+	return Out
+def load_dat(dat_dir,n_mf=39,ret_sig=False):
+	X_all,Y_all,G_all,Fn_all,Sig_lst=[],[],[],[],[]
 	for sp in sorted(os.listdir(dat_dir)):
 		sp_dir=os.path.join(dat_dir,sp)
 		if not os.path.isdir(sp_dir): continue
@@ -127,10 +159,12 @@ def load_dat(dat_dir,n_mf=39):
 			if not fn.endswith('.wav'): continue
 			wid=int(os.path.splitext(fn)[0][len(sp):])
 			Sig,sr=read_wav(os.path.join(sp_dir,fn))
-			X_all.append(get_mf(Sig,sr,n_mf=n_mf,cmn=True))
+			X_all.append(get_mf(Sig,sr,n_mf=n_mf))
 			Y_all.append(wid)
 			G_all.append(sp)
 			Fn_all.append(f'{sp}/{fn}')
+			if ret_sig: Sig_lst.append((Sig,sr))
+	if ret_sig: return X_all,np.array(Y_all),np.array(G_all),Fn_all,Sig_lst
 	return X_all,np.array(Y_all),np.array(G_all),Fn_all
 def save_csv(Rows_lst,Hdr_lst,out_pth):
 	with open(out_pth,'w',newline='',encoding='utf-8-sig') as f:

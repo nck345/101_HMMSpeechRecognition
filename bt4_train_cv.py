@@ -14,14 +14,14 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.model_selection import GroupKFold
 from hmmlearn import hmm
-from bt4_features import load_lbl,load_dat,get_nst,save_csv,save_cm,Phon_map
+from bt4_features import load_lbl,load_dat,aug_dat,get_nst,save_csv,save_cm,Phon_map
 logging.getLogger('hmmlearn').setLevel(logging.ERROR)
 Dat_g=None
 Idx_lst=list(range(1,53))
 def init_wrk(dat):
 	global Dat_g
 	Dat_g=dat
-def fit_one(Seq_lst,n_st,n_mx,n_it=25,tol_val=0.2,seed=42):
+def fit_one(Seq_lst,n_st,n_mx,n_it=25,tol_val=0.2,cws=1.0,mcv=0.15,seed=42):
 	dim=Seq_lst[0].shape[1]
 	Sp_arr=np.zeros(n_st)
 	Sp_arr[0]=1.0
@@ -41,13 +41,13 @@ def fit_one(Seq_lst,n_st,n_mx,n_it=25,tol_val=0.2,seed=42):
 			Bkt_lst[s].append(X[a:b])
 	G_stk=np.vstack(Seq_lst)
 	G_mn=np.mean(G_stk,axis=0)
-	G_vr=np.maximum(np.var(G_stk,axis=0),1e-2)
+	G_vr=np.maximum(np.var(G_stk,axis=0),mcv)
 	Wt_arr=np.full((n_st,n_mx),1.0/n_mx)
 	Mn_arr=np.zeros((n_st,n_mx,dim))
 	Cv_arr=np.zeros((n_st,n_mx,dim))
 	for s in range(n_st):
 		Sd=np.vstack(Bkt_lst[s]) if len(Bkt_lst[s])>0 else G_stk
-		Sm,Sv=(np.mean(Sd,axis=0),np.maximum(np.var(Sd,axis=0),1e-2)) if len(Sd)>=2 else (G_mn,G_vr)
+		Sm,Sv=(np.mean(Sd,axis=0),np.maximum(np.var(Sd,axis=0),mcv)) if len(Sd)>=2 else (G_mn,G_vr)
 		if n_mx==1 or len(Sd)<n_mx*2:
 			for m in range(n_mx):
 				Mn_arr[s,m]=Sm+(m-(n_mx-1)/2.0)*0.05*np.sqrt(Sv)
@@ -59,12 +59,12 @@ def fit_one(Seq_lst,n_st,n_mx,n_it=25,tol_val=0.2,seed=42):
 			for m in range(n_mx):
 				Pts=Sd[Km.labels_==m]
 				Mn_arr[s,m]=np.mean(Pts,axis=0) if len(Pts)>0 else Sm
-				Cv_arr[s,m]=np.maximum(np.var(Pts,axis=0),1e-2) if len(Pts)>=2 else Sv
-	Cw_arr=np.broadcast_to(0.1*G_vr,(n_st,n_mx,dim)).copy()
-	Cp_arr=np.full((n_st,n_mx,dim),-0.9)
+				Cv_arr[s,m]=np.maximum(np.var(Pts,axis=0),mcv) if len(Pts)>=2 else Sv
+	Cw_arr=np.broadcast_to(cws*G_vr,(n_st,n_mx,dim)).copy()
+	Cp_arr=np.full((n_st,n_mx,dim),cws-1.0)
 	Mod=hmm.GMMHMM(
 		n_components=n_st,n_mix=n_mx,covariance_type='diag',
-		n_iter=n_it,tol=tol_val,min_covar=1e-2,
+		n_iter=n_it,tol=tol_val,min_covar=mcv,
 		weights_prior=1.5,covars_prior=Cp_arr,covars_weight=Cw_arr,
 		transmat_prior=Tr_arr+0.5,params='tmcw',init_params='',
 		random_state=seed
@@ -79,13 +79,16 @@ def fit_one(Seq_lst,n_st,n_mx,n_it=25,tol_val=0.2,seed=42):
 		warnings.simplefilter('ignore')
 		Mod.fit(G_stk,Len_lst)
 	return Mod
+def fit_job(Arg):
+	wid,Seq_lst,n_st,n_mx,n_it,tol_val,cws,mcv=Arg
+	return wid,fit_one(Seq_lst,n_st,n_mx,n_it,tol_val,cws,mcv)
 def eval_job(Arg):
 	cfg_idx,st_key,n_mx,fld_idx,Tr_idx,Va_idx=Arg
 	X_all,Y_all=Dat_g
 	Mod_dic={}
 	for wid in Idx_lst:
 		Seq_lst=[X_all[i] for i in Tr_idx if Y_all[i]==wid]
-		Mod_dic[wid]=fit_one(Seq_lst,get_nst(st_key,wid),n_mx,n_it=18,tol_val=0.5)
+		Mod_dic[wid]=fit_one(Seq_lst,get_nst(st_key,wid),n_mx,n_it=15,tol_val=0.8)
 	Prd_lst=[]
 	for i in Va_idx:
 		X=X_all[i]
@@ -125,7 +128,7 @@ def plot_em(Mod_dic,Lbl_dic,out_pth):
 		ax.set_xlabel('Vòng lặp EM',fontsize=8.5)
 		ax.set_ylabel('Log-Likelihood',fontsize=8.5)
 		ax.grid(True,alpha=0.3)
-	Fig.suptitle('Đường cong hội tụ EM Log-Likelihood của các từ đại diện (Re-train 20 speakers)',fontsize=13,fontweight='bold')
+	Fig.suptitle('Đường cong hội tụ EM Log-Likelihood của các từ đại diện (Re-train 6x VTLN + đa nhiễu)',fontsize=13,fontweight='bold')
 	plt.tight_layout()
 	plt.savefig(out_pth,dpi=180,bbox_inches='tight')
 	plt.close(Fig)
@@ -171,6 +174,14 @@ def plot_2d(X_all,Y_all,Mod_dic,Lbl_dic,out_pth):
 	plt.tight_layout()
 	plt.savefig(out_pth,dpi=180,bbox_inches='tight')
 	plt.close(Fig)
+def bld_aug(Idx_sub,Y_all,Sig_lst,seed=42):
+	Rng=np.random.default_rng(seed)
+	By_w={w:[] for w in Idx_lst}
+	for i in Idx_sub:
+		wid=int(Y_all[i])
+		Sig,sr=Sig_lst[i]
+		By_w[wid].extend(aug_dat(Sig,sr,Rng,39))
+	return By_w
 def main():
 	t0=time.time()
 	base_dir=os.path.dirname(os.path.abspath(__file__))
@@ -182,7 +193,7 @@ def main():
 	os.makedirs(out_dir,exist_ok=True)
 	os.makedirs(mod_dir,exist_ok=True)
 	Lbl_dic=load_lbl(lbl_pth)
-	X_all,Y_all,G_all,Fn_all=load_dat(tr_dir,39)
+	X_all,Y_all,G_all,Fn_all,Sig_lst=load_dat(tr_dir,39,ret_sig=True)
 	print(f'Loaded {len(X_all)} clips across {len(np.unique(G_all))} speakers in {time.time()-t0:.1f}s',flush=True)
 	Gkf=GroupKFold(n_splits=5)
 	Fld_lst=list(Gkf.split(X_all,Y_all,G_all))
@@ -223,7 +234,7 @@ def main():
 	bst_rc=(bst_ci//len(Mx_lst),bst_ci%len(Mx_lst))
 	bst_mn=float(np.mean(Fld_acc[bst_ci]))
 	bst_sd=float(np.std(Fld_acc[bst_ci]))
-	print(f'Best 5-fold CV: N_MFCC=39, nStates={bst_sk}, nMixes={bst_mx} -> {bst_mn:.2f}% (+/-{bst_sd:.2f}%)',flush=True)
+	print(f'Best 5-fold CV (1x): N_MFCC=39, nStates={bst_sk}, nMixes={bst_mx} -> {bst_mn:.2f}% (+/-{bst_sd:.2f}%)',flush=True)
 	plot_cv(Mat_mn,Mat_sd,St_lst,Mx_lst,bst_rc,os.path.join(out_dir,'bt4_cv_heatmap.png'))
 	Prd_oof=Prd_mat[bst_ci]
 	oof_acc=float(np.mean(Prd_oof==Y_all)*100.0)
@@ -239,18 +250,17 @@ def main():
 			if i!=j and Cm[i,j]>0: Pairs.append((int(Cm[i,j]),wt,Lbl_dic[wt],wp,Lbl_dic[wp]))
 	Pairs.sort(reverse=True)
 	save_csv([[c,wt,lt,wp,lp] for c,wt,lt,wp,lp in Pairs[:20]],['Count','True_ID','True_Word','Pred_ID','Pred_Word'],os.path.join(out_dir,'bt4_oof_top_errors.csv'))
-	Mod_dic={}
-	for wid in Idx_lst:
-		Seq_lst=[X_all[i] for i in range(len(Y_all)) if Y_all[i]==wid]
-		Mod_dic[wid]=fit_one(Seq_lst,get_nst(bst_sk,wid),bst_mx,n_it=40,tol_val=1e-2)
+	re_st,re_mx='7',2
+	By_full=bld_aug(range(len(Y_all)),Y_all,Sig_lst,42)
+	with ProcessPoolExecutor(max_workers=n_wrk) as Ex:
+		Mod_dic=dict(Ex.map(fit_job,[(w,By_full[w],get_nst(re_st,w),re_mx,25,0.2,1.0,0.15) for w in Idx_lst]))
 	tr0_i,va0_i=Fld_lst[0]
-	F0_dic={}
-	for wid in Idx_lst:
-		Seq_lst=[X_all[i] for i in tr0_i if Y_all[i]==wid]
-		F0_dic[wid]=fit_one(Seq_lst,get_nst(bst_sk,wid),bst_mx,n_it=25,tol_val=0.2)
+	By_f0=bld_aug(tr0_i,Y_all,Sig_lst,42)
+	with ProcessPoolExecutor(max_workers=n_wrk) as Ex:
+		F0_dic=dict(Ex.map(fit_job,[(w,By_f0[w],get_nst(re_st,w),re_mx,22,0.2,1.0,0.15) for w in Idx_lst]))
 	plot_em(Mod_dic,Lbl_dic,os.path.join(out_dir,'bt4_em_convergence.png'))
 	plot_2d(X_all,Y_all,Mod_dic,Lbl_dic,os.path.join(out_dir,'bt4_2d_words_states.png'))
-	Bnd={'Mod_dic':Mod_dic,'Lbl_dic':Lbl_dic,'Phon_map':Phon_map,'n_mf':39,'n_st':bst_sk,'n_mx':bst_mx,'cv_mn':bst_mn,'cv_sd':bst_sd,'F0_dic':F0_dic,'Va0_fn':[Fn_all[i] for i in va0_i]}
+	Bnd={'Mod_dic':Mod_dic,'Lbl_dic':Lbl_dic,'Phon_map':Phon_map,'n_mf':39,'n_st':re_st,'n_mx':re_mx,'cv_st':bst_sk,'cv_mx':bst_mx,'cv_mn':bst_mn,'cv_sd':bst_sd,'F0_dic':F0_dic,'Va0_fn':[Fn_all[i] for i in va0_i]}
 	with open(os.path.join(mod_dir,'bt4_best_model.pkl'),'wb') as f: pickle.dump(Bnd,f)
-	print(f'Saved models/bt4_best_model.pkl and CV/OOF/EM/2D plots in {time.time()-t0:.1f}s',flush=True)
+	print(f'Re-trained 6x VTLN+noise (nStates={re_st}, nMixes={re_mx}) & saved outputs in {time.time()-t0:.1f}s',flush=True)
 if __name__=='__main__': main()
